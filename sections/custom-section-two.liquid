@@ -1,0 +1,500 @@
+{% if section.settings.product_picker %}
+
+  <div class="section-wrapper">
+    <div class="product-card-container">
+      <div class="product-card">
+<!-- This section of code is for the wishlist feature button and positioning -->
+ {% if section.settings.show_wishlist %}
+          <button class="wishlist-heart wishlist-{{ section.settings.wishlist_position }}" 
+                  data-product-id="{{ section.settings.product_picker.id }}" 
+                  aria-label="Add to wishlist">
+            <svg class="heart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+
+{% endif %}
+
+
+<!-- Product Badge -->
+{% if section.settings.show_badge %}
+  {% assign badge_text = '' %}
+  
+  {% if section.settings.badge_type == 'custom' %}
+    {% assign badge_text = section.settings.custom_badge_text %}
+  {% else %}
+    {% assign badge_text = section.settings.badge_type %}
+  {% endif %}
+  
+  {% if badge_text != blank %}
+    <div class="product-badge badge-{{ section.settings.badge_position }}">
+      {{ badge_text }}
+    </div>
+  {% endif %}
+{% endif %}
+
+
+
+
+
+
+
+
+
+
+
+
+<img 
+          src="{{ section.settings.product_picker.featured_image | image_url: width: 500 }}"
+          alt="{{ section.settings.product_picker.title }}"
+          loading="lazy"
+        >
+        
+        {% if section.settings.show_vendor %}
+          <p class="brand">{{ section.settings.product_picker.vendor }}</p>
+        {% endif %}
+        
+        <h2>{{ section.settings.product_picker.title }}</h2>
+        <p class="price">{{ section.settings.product_picker.price | money }}</p>
+  
+        {%- comment -%} Star Rating {%- endcomment -%}
+        {% if section.settings.show_reviews %}
+          <div class="star-rating">
+            <span class="stars">
+              {% assign rating = section.settings.star_rating %}
+              {% for i in (1..5) %}
+                {% if i <= rating %}★{% else %}☆{% endif %}
+              {% endfor %}
+            </span>
+            <span class="rating-text">({{ section.settings.star_rating }} / {{ section.settings.review_count }} reviews)</span>
+          </div>
+        {% endif %}
+
+        {% if section.settings.show_description %}
+          <p class="description">{{ section.settings.product_picker.description }}</p>
+        {% endif %}
+        
+        <a href="{{ section.settings.product_picker.url }}" class="product-button">
+          {{ section.settings.button_text }}
+        </a>
+ 
+      </div>
+    </div>
+  </div>
+
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Get all wishlist buttons
+  const wishlistButtons = document.querySelectorAll('.wishlist-heart');
+  
+  wishlistButtons.forEach(button => {
+    // Check if this product is already in wishlist (from localStorage)
+    const productId = button.dataset.productId;
+    const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+    
+    if (wishlist.includes(productId)) {
+      button.classList.add('active');
+    }
+    
+    // Add click event listener
+    button.addEventListener('click', function(e) {
+      e.preventDefault();
+      
+      // Toggle active class
+      this.classList.toggle('active');
+      
+      // Add pulse animation
+      const heartIcon = this.querySelector('.heart-icon');
+      heartIcon.style.animation = 'heartPulse 0.3s ease';
+      setTimeout(() => {
+        heartIcon.style.animation = '';
+      }, 300);
+      
+      // Update localStorage
+      let wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+      
+      if (this.classList.contains('active')) {
+        // Add to wishlist
+        if (!wishlist.includes(productId)) {
+          wishlist.push(productId);
+        }
+      } else {
+        // Remove from wishlist
+        wishlist = wishlist.filter(id => id !== productId);
+      }
+      
+      localStorage.setItem('wishlist', JSON.stringify(wishlist));
+    });
+  });
+});
+</script>
+
+
+
+
+
+
+
+
+<style>
+
+/* Wrapper for entire section */
+.section-wrapper {
+  background-color: #808080;
+  padding: 60px 20px;
+  width: 100%;
+}
+
+.star-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.stars {
+  color: #ffa500;
+  font-size: 18px;
+  letter-spacing: 2px;
+}
+
+.rating-text {
+  color: #e0e0e0;
+  font-size: 14px;
+}
+/* ==== TEXT STYLES ==== */
+.product-card-container p {
+  color: white;
+}
+
+.product-card-container h2 {
+  color: white;
+}
+
+.product-card-container {
+  max-width: 400px;
+  margin: 20px auto;
+  background-color: rgb(22, 22, 22);
+  padding: 20px; 
+  border: 5px solid rgb(53, 53, 53);
+  border-radius: 15px;
+}
+/* ==== PRODUCT CARD STYLES ==== */
+.product-card {
+  border: 5px solid black;
+  border-radius: 15px;
+  overflow: hidden;
+  transition: box-shadow 0.3s ease;
+  background-color: {{ section.settings.card_bg_color }};
+  padding: 20px;
+  text-align: {{ section.settings.text_alignment }};
+}
+
+/* ==== WISHLIST HEART BUTTON ==== */
+.wishlist-heart {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+
+/* Position variants */
+.wishlist-top-right {
+  top: 10px;
+  right: 10px;
+}
+
+.wishlist-top-left {
+  top: 10px;
+  left: 10px;
+}
+
+
+.wishlist-heart:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.wishlist-heart.active .heart-icon {
+  fill: #ff0000;
+  stroke: #ff0000;
+}
+
+.heart-icon {
+  transition: all 0.3s ease;
+}
+
+
+
+/* ===== PRODUCT BADGE ===== */
+.product-badge {
+  position: absolute;
+  background: {{ section.settings.badge_bg_color }};
+  color: {{ section.settings.badge_text_color }};
+  padding: 6px 12px;
+  font-size: {{ section.settings.badge_font_size }}px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  z-index: 9;
+  white-space: nowrap;
+}
+
+/* Badge position variants */
+.badge-top-right {
+  top: 10px;
+  right: 10px;
+}
+
+.badge-top-left {
+  top: 10px;
+  left: 10px;
+}
+
+.badge-bottom-right {
+  bottom: 10px;
+  right: 10px;
+}
+
+.badge-bottom-left {
+  bottom: 10px;
+  left: 10px;
+}
+
+
+/* Heart animation - specific to this component */
+@keyframes heartPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+
+
+
+
+/* ==== BUTTON STYLES ==== */
+.product-button {
+  display: inline-block;
+  background-color: {{ section.settings.button_bg_color }};
+  color: {{ section.settings.button_text_color }};
+  padding: 12px 24px;
+  text-decoration: none;
+  border-radius: 5px;
+  font-weight: bold;
+  text-align: center;
+  transition: all 0.3s ease;
+  margin-top: 15px;
+}
+
+.product-button:hover {
+  background-color: {{ section.settings.button_bg_color | color_darken: 10 }};
+  transform: translateY(-2px);
+}
+
+
+
+</style>
+
+
+{% schema %}
+{
+  "name": "Product Picker Card",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product_picker",
+      "label": "Select Product"
+    },
+
+
+{
+  "type": "header",
+  "content": "Wishlist Settings"
+},
+{
+  "type": "checkbox",
+  "id": "show_wishlist",
+  "label": "Show wishlist button",
+  "default": true
+},
+{
+  "type": "color",
+  "id": "wishlist_button_bg",
+  "label": "Wishlist button background",
+  "default": "#ffffff"
+},
+{
+  "type": "color",
+  "id": "wishlist_active_color",
+  "label": "Wishlist active color (filled heart)",
+  "default": "#ff0000"
+},
+{
+  "type": "select",
+  "id": "wishlist_position",
+  "label": "Wishlist button position",
+  "options": [
+    {"value": "top-right", "label": "Top Right"},
+    {"value": "top-left", "label": "Top Left"}
+  ],
+  "default": "top-right"
+},
+{
+  "type": "header",
+  "content": "Badge Settings"
+},
+{
+  "type": "checkbox",
+  "id": "show_badge",
+  "label": "Show product badge",
+  "default": false
+},
+{
+  "type": "select",
+  "id": "badge_type",
+  "label": "Badge type",
+  "options": [
+    {"value": "SALE", "label": "Sale"},
+    {"value": "NEW", "label": "New"},
+    {"value": "LIMITED", "label": "Limited"},
+    {"value": "BEST SELLER", "label": "Best Seller"},
+    {"value": "20% OFF", "label": "20% Off"},
+    {"value": "50% OFF", "label": "50% Off"},
+    {"value": "SOLD OUT", "label": "Sold Out"},
+    {"value": "custom", "label": "Custom Text"}
+  ],
+  "default": "SALE"
+},
+{
+  "type": "text",
+  "id": "custom_badge_text",
+  "label": "Custom badge text",
+  "info": "Only shows when 'Custom Text' is selected above",
+  "default": "SPECIAL"
+},
+{
+  "type": "select",
+  "id": "badge_position",
+  "label": "Badge position",
+  "options": [
+    {"value": "top-right", "label": "Top Right"},
+    {"value": "top-left", "label": "Top Left"},
+    {"value": "bottom-right", "label": "Bottom Right"},
+    {"value": "bottom-left", "label": "Bottom Left"}
+  ],
+  "default": "top-left"
+},
+{
+  "type": "color",
+  "id": "badge_bg_color",
+  "label": "Badge background color",
+  "default": "#ff0000"
+},
+{
+  "type": "color",
+  "id": "badge_text_color",
+  "label": "Badge text color",
+  "default": "#ffffff"
+},
+{
+  "type": "range",
+  "id": "badge_font_size",
+  "min": 10,
+  "max": 24,
+  "step": 1,
+  "unit": "px",
+  "label": "Badge font size",
+  "default": 14
+},
+{
+      "type": "range",
+      "id": "star_rating",
+      "min": 0,
+      "max": 5,
+      "step": 0.5,
+      "label": "Star Rating",
+      "default": 4.5
+    },
+    {
+      "type": "text",
+      "id": "review_count",
+      "label": "Number of Reviews",
+      "default": "127"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show brand name",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_reviews",
+      "label": "Show star rating",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "View Product"
+    },
+    {
+      "type": "color",
+      "id": "button_bg_color",
+      "label": "Button background color",
+      "default": "#ff6b00"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Card background color",
+      "default": "#9CAEFF"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {"value": "left", "label": "Left"},
+        {"value": "center", "label": "Center"},
+        {"value": "right", "label": "Right"}
+      ],
+      "default": "left"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Picker Card"
+    }
+  ]
+}
+{% endschema %}

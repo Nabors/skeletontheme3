@@ -1,0 +1,134 @@
+<div class="custom-section full-width">
+
+<div style="border: 5px solid red; padding: 30px; margin: 20px; background: white;">
+  
+  
+  {%- comment -%}This is the heading color changer right here.{%- endcomment -%}
+  <h2 style="color: {{  section.settings.heading_color }};">🔴 PRACTICE AREA 🔴</h2>
+
+  
+  
+  
+  {%- comment %}
+    this is the text input section that has the ID of the liquid object that you need to connect to the liiquid code.
+  {% endcomment -%}
+  
+<p><strong>Text Input:</strong><span style="font-weight: bold; color: black;">{{ section.settings.text_input }}</span></p>
+
+  
+  {%- comment -%} this is the text area setting {%- endcomment -%}
+<p><strong>Text Area:</strong><span style="font-weight:bold; color: blue;">{{ section.settings.text_area }}</span></p>
+
+  <br>
+  <hr>
+  <br>
+
+  
+  {%- comment -%} 
+
+  {% if section.settings.product_picker %}
+  <p><strong>Title:</strong>{{ section.settings.product_picker }}</p>
+  <p><strong>Brand:</strong>{{ section.settings.product_picker.vendor }}</p>
+  <p><strong>Price:</strong>{{ section.settings.product_picker.price | money}}</p>
+  <img src="{{ section.settings.product_picker.featured_image | image_url: width: 300 }}" alt="Product">
+{% else %}
+  <p> Select another product from the settings! </p>
+{% endif %}
+{%- endcomment -%}
+
+
+
+
+{% if section.settings.product_picker %}
+  <h2>{{ section.settings.product_picker.title }}</h2>
+  <p>Price: {{ section.settings.product_picker.price | money }}</p>
+  <img src="{{ section.settings.product_picker.featured_image | image_url: width: 600 }}" alt="{{ section.settings.product_picker.title }}">
+<p>{{ section.settings.product_picker.description }}</p>
+<a href="{{ section.settings.product_picker.url }}">View Product</a>
+{% endif %}
+
+</div>
+
+
+{%comment %} image background picker {% endcomment %} 
+ <div class="custom-section__content">
+    {% content_for 'blocks' %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .custom-section {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+  }
+  .custom-section__background {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .custom-section__background img {
+    position: absolute;
+    width: 100%;
+    height: auto;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .custom-section__content {
+    display: grid;
+    grid-template-columns: var(--content-grid);
+  }
+  .custom-section__content > * {
+    grid-column: 2;
+  }
+{% endstylesheet %}
+
+{% schema %}
+
+
+{
+  "name": "t:general.custom_section",
+  "blocks": [{ "type": "@theme" }],
+  "settings": [
+
+
+  {
+  "type": "color",
+  "id": "heading_color",
+  "label": "color picker"
+  },
+
+
+{
+"type": "text",
+"id": "text_input",
+"label": "Text Input"
+},
+
+
+{
+"type": "textarea",
+"id": "text_area",
+"label": "Text Area"
+},
+
+
+ {
+"type": "product",
+"id": "product_picker",
+"label": "Product Picker"
+}
+
+
+],
+  "presets": [
+    {
+      "name": "t:general.custom_section"
+    }
+
+  ]
+}
+{% endschema %}

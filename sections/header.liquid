@@ -1,0 +1,346 @@
+<header class="header">
+  <!-- Hamburger Menu Icon (mobile only) -->
+  <button class="header__hamburger" 
+        aria-label="Toggle menu" 
+        aria-expanded="false"
+        aria-controls="mobile-menu">
+  <span style="background-color: {{ section.settings.menu_icon_color }};"></span>
+  <span style="background-color: {{ section.settings.menu_icon_color }};"></span>
+  <span style="background-color: {{ section.settings.menu_icon_color }};"></span>
+</button>
+
+  <div class="header__title">
+    {% if settings.logo %}
+      <a href="{{ routes.root_url }}">
+        <img src="{{ settings.logo | image_url: width: section.settings.logo_width }}" 
+             alt="{{ shop.name }}" 
+             loading="lazy"
+             class="header__logo"
+             style="--desktop-width: {{ section.settings.logo_width }}px; --mobile-width: {{ section.settings.mobile_logo_width }}px;">
+      </a>
+    {% else %}
+      <h2>{{ shop.name | link_to: routes.root_url }}</h2>
+    {% endif %}
+  </div>
+
+  <!-- Desktop Navigation -->
+  <nav class="header__menu header__menu--desktop" aria-label="Main navigation">
+    {% for link in section.settings.menu.links %}
+      {{ link.title | link_to: link.url }}
+    {% endfor %}
+  </nav>
+
+  <div class="header__icons">
+    {% if shop.customer_accounts_enabled %}
+      <a href="{{ routes.account_url }}" aria-label="Account">
+        {{ 'icon-account.svg' | inline_asset_content }}
+      </a>
+    {% endif %}
+
+    <a href="{{ routes.cart_url }}" aria-label="Cart">
+      {% if cart.item_count > 0 %}
+        <sup aria-label="{{ cart.item_count }} items">{{ cart.item_count }}</sup>
+      {% endif %}
+      {{ 'icon-cart.svg' | inline_asset_content }}
+    </a>
+  </div>
+
+  <!-- Mobile Navigation (hidden by default) -->
+  <nav class="header__menu header__menu--mobile" 
+       id="mobile-menu"
+       aria-label="Mobile navigation">
+    {% for link in section.settings.menu.links %}
+      {{ link.title | link_to: link.url }}
+    {% endfor %}
+  </nav>
+</header>
+
+<style>
+  /* CSS Variables */
+  :root {
+    --header-padding: 1rem;
+    --breakpoint-mobile: 768px;
+    --hamburger-bar-height: 3px;
+    --hamburger-bar-width: 25px;
+    --menu-gap: 1.5rem;
+    --transition-speed: 0.3s;
+  }
+
+  /* Header Base Styles */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--header-padding);
+    position: relative;
+  }
+
+  .header__title {
+    flex: 0 0 auto;
+  }
+
+  .header__logo {
+    max-width: 100%;
+    height: auto;
+    width: var(--desktop-width);
+    display: block;
+  }
+
+  /* Desktop Menu */
+  .header__menu--desktop {
+    display: flex;
+    gap: var(--menu-gap);
+    flex: 1;
+    justify-content: center;
+  }
+
+  .header__menu--desktop a {
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    transition: opacity var(--transition-speed);
+     color:rgb(12, 255, 142); /* ADD THIS LINE */
+  }
+
+  .header__menu--desktop a:hover,
+  .header__menu--desktop a:focus {
+    opacity: 0.7;
+  }
+
+  /* Mobile Menu - Hidden by default */
+  .header__menu--mobile {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    flex-direction: column;
+    padding: 1rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    z-index: 100;
+  }
+
+  .header__menu--mobile.active {
+    display: flex;
+  }
+
+  .header__menu--mobile a {
+    padding: 1rem;
+    text-decoration: none;
+    border-bottom: 1px solid #eee;
+    transition: background-color var(--transition-speed);
+  }
+
+  .header__menu--mobile a:last-child {
+    border-bottom: none;
+  }
+
+  .header__menu--mobile a:hover,
+  .header__menu--mobile a:focus {
+    background-color: #f5f5f5;
+  }
+
+  /* Hamburger Icon - Hidden on desktop */
+  .header__hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    z-index: 101;
+  }
+
+  .header__hamburger:focus {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  .header__hamburger span {
+    width: var(--hamburger-bar-width);
+    height: var(--hamburger-bar-height);
+    background: #000;
+    transition: all var(--transition-speed) ease;
+    display: block;
+  }
+
+  /* Hamburger animation when active */
+  .header__hamburger.active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+  }
+
+  .header__hamburger.active span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .header__hamburger.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(7px, -6px);
+  }
+
+  /* Header Icons */
+  .header__icons {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .header__icons a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    transition: opacity var(--transition-speed);
+  }
+
+  .header__icons a:hover,
+  .header__icons a:focus {
+    opacity: 0.7;
+  }
+
+  .header__icons a:focus {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  .header__icons sup {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #000;
+    color: #fff;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: bold;
+  }
+
+  /* Prevent body scroll when menu is open */
+  body.menu-open {
+    overflow: hidden;
+  }
+
+  /* Mobile Styles */
+  @media (max-width: 768px) {
+    .header__hamburger {
+      display: flex;
+    }
+
+    .header__menu--desktop {
+      display: none;
+    }
+
+    .header__logo {
+      width: var(--mobile-width);
+    }
+
+    .header__icons a svg,
+    .header__icons svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    'use strict';
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      const hamburger = document.querySelector('.header__hamburger');
+      const mobileMenu = document.querySelector('.header__menu--mobile');
+      const body = document.body;
+
+      if (!hamburger || !mobileMenu) return;
+
+      // Toggle menu
+      hamburger.addEventListener('click', function() {
+        const isActive = hamburger.classList.toggle('active');
+        mobileMenu.classList.toggle('active');
+        body.classList.toggle('menu-open');
+        
+        // Update aria-expanded for accessibility
+        hamburger.setAttribute('aria-expanded', isActive);
+      });
+
+      // Close menu when clicking a link
+      const mobileLinks = mobileMenu.querySelectorAll('a');
+      mobileLinks.forEach(function(link) {
+        link.addEventListener('click', function() {
+          hamburger.classList.remove('active');
+          mobileMenu.classList.remove('active');
+          body.classList.remove('menu-open');
+          hamburger.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // Close menu when clicking outside
+      document.addEventListener('click', function(event) {
+        const isClickInsideMenu = mobileMenu.contains(event.target);
+        const isClickOnHamburger = hamburger.contains(event.target);
+        
+        if (!isClickInsideMenu && !isClickOnHamburger && mobileMenu.classList.contains('active')) {
+          hamburger.classList.remove('active');
+          mobileMenu.classList.remove('active');
+          body.classList.remove('menu-open');
+          hamburger.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Close menu on escape key
+      document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && mobileMenu.classList.contains('active')) {
+          hamburger.classList.remove('active');
+          mobileMenu.classList.remove('active');
+          body.classList.remove('menu-open');
+          hamburger.setAttribute('aria-expanded', 'false');
+          hamburger.focus(); // Return focus to hamburger button
+        }
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 50,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Desktop logo width",
+      "default": 150
+    },
+    {
+      "type": "range",
+      "id": "mobile_logo_width",
+      "min": 50,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Mobile logo width",
+      "default": 120
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    },
+{
+"type": "color",
+"id": "menu_icon_color",
+"label": "Menu Icon color",
+"default": "#ffffff"
+}
+
+  ]
+}
+{% endschema %}
